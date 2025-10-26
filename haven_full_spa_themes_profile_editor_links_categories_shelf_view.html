@@ -1,0 +1,691 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Haven — your aesthetic shelves</title>
+  <meta name="description" content="Haven — a gentle place for your shelves and the people who share your vibe. Local‑first prototype." />
+  <style>
+    :root{
+      /* light base */
+      --bg:#ffffff; --fg:#0b0f15; --muted:#6b7280; --line:#eceff3; --soft:#f8fafc; --ring:rgba(15,23,42,.14);
+      --card:#fff; --accent:#111;
+      --shadow:0 1px 2px rgba(0,0,0,.06), 0 12px 30px rgba(0,0,0,.06);
+      --radius:16px; --rsm:12px; --pad:clamp(14px,2vw,18px);
+      --font: ui-sans-serif, system-ui, -apple-system, Segoe UI, Inter, "Helvetica Neue", Arial;
+    }
+    /* Themes */
+    body[data-theme="white"]{ --accent:#111 }
+    body[data-theme="pink"]{ --accent:#d946ef }
+    body[data-theme="blue"]{ --accent:#2563eb }
+    body[data-theme="black"]{ --bg:#0b0f15; --fg:#e5e7eb; --muted:#9aa3b2; --line:#1f2937; --soft:#0f172a; --card:#111827; --accent:#f9fafb }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 var(--font);-webkit-font-smoothing:antialiased}
+
+    .top{position:sticky;top:0;background:rgba(255,255,255,.8);backdrop-filter:saturate(1.2) blur(10px);border-bottom:1px solid var(--line);z-index:10}
+    body[data-theme="black"] .top{background:rgba(11,15,21,.75)}
+    .wrap{max-width:1140px;margin:0 auto;padding:14px clamp(14px,3vw,28px)}
+    .row{display:flex;align-items:center;gap:12px}
+    .brand{display:flex;gap:12px;align-items:center}
+    .logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(180deg,var(--soft),#fff);display:grid;place-items:center;border:1px solid var(--line);box-shadow:var(--shadow)}
+    .logo::before{content:"";width:18px;height:12px;border-radius:8px;background:var(--accent);box-shadow:0 10px 0 0 var(--accent)}
+    h1{font-size:20px;margin:0;font-weight:700;letter-spacing:.2px}
+    .muted{color:var(--muted)}
+    .spacer{flex:1}
+    nav.tabs{display:flex;gap:8px}
+    .tab{padding:8px 12px;border:1px solid var(--line);border-radius:999px;background:var(--card);cursor:pointer}
+    .tab[aria-current="page"]{border-color:var(--accent)}
+
+    main{padding:16px clamp(14px,3vw,28px)}
+    section{display:none}
+    section.active{display:block}
+
+    .btn{border:1px solid var(--line);background:var(--card);padding:10px 14px;border-radius:12px;box-shadow:var(--shadow);cursor:pointer}
+    .btn:hover{transform:translateY(-1px)}
+    input,textarea,select{border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;background:var(--card);color:inherit}
+    textarea{min-height:96px;resize:vertical}
+
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:var(--pad);box-shadow:var(--shadow)}
+    .card h3{margin:.2rem 0 .2rem;font-size:16px}
+    .tiny{font-size:12px;color:var(--muted)}
+    .tag{display:inline-block;font-size:11px;padding:6px 8px;border-radius:999px;border:1px dashed var(--line);background:var(--soft);margin:2px}
+    .chip{padding:8px 12px;border:1px solid var(--line);border-radius:999px;background:var(--card);cursor:pointer}
+    .chip.active{border-color:var(--accent)}
+
+    .split{display:grid;grid-template-columns:1.2fr .8fr;gap:16px}
+    @media (max-width:800px){.split{grid-template-columns:1fr}}
+
+    .avatar{width:56px;height:56px;border-radius:50%;background:var(--soft);display:grid;place-items:center;border:1px solid var(--line);overflow:hidden}
+    .avatar img{width:100%;height:100%;object-fit:cover}
+    .avatar.small{width:40px;height:40px}
+
+    .empty{border:1px dashed var(--line);border-radius:16px;background:var(--soft);padding:28px;text-align:center;color:var(--muted)}
+
+    dialog{border:none;border-radius:18px;padding:0;box-shadow:0 20px 60px rgba(0,0,0,.18);width:min(640px,92vw)}
+    .modal{padding:22px}
+    .modal h3{margin:0 0 8px}
+
+    footer{padding:18px clamp(14px,3vw,28px);color:var(--muted);border-top:1px solid var(--line)}
+  </style>
+</head>
+<body data-theme="white">
+  <header class="top">
+    <div class="wrap row">
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <div>
+          <h1>Haven</h1>
+          <div class="tiny">A gentle place for your shelves — and people with your vibe.</div>
+        </div>
+      </div>
+      <div class="spacer"></div>
+      <nav class="tabs" aria-label="Primary">
+        <button class="tab" data-tab="home" aria-current="page">Home</button>
+        <button class="tab" data-tab="search">Search</button>
+        <button class="tab" data-tab="add">Add</button>
+        <button class="tab" data-tab="me">My Shelf</button>
+        <button class="tab" data-tab="settings">Settings</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- HOME -->
+    <section id="home" class="active">
+      <div class="split">
+        <div>
+          <h2>For you</h2>
+          <p class="tiny">Shelves with similar vibes to yours, based on categories, titles, and notes.</p>
+          <div id="homeGrid" class="grid"></div>
+        </div>
+        <aside>
+          <div class="card">
+            <h3>Your vibe summary</h3>
+            <p class="tiny" id="vibeSummary">Add items to build your vibe…</p>
+            <button class="btn" id="refreshDiscover">Refresh recommendations</button>
+          </div>
+          <div class="card">
+            <h3>Trending categories</h3>
+            <div id="trendTags"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- SEARCH -->
+    <section id="search">
+      <div class="card" style="margin-bottom:12px">
+        <div class="row" style="gap:10px;flex-wrap:wrap">
+          <input id="searchInput" placeholder="Search people, shelves, or categories (e.g., song, book, coquette)" style="flex:1 1 420px" />
+          <select id="searchType">
+            <option value="all">All</option>
+            <option value="people">People</option>
+            <option value="shelves">Shelves</option>
+            <option value="tags">Categories</option>
+          </select>
+          <button class="btn" id="searchBtn">Search</button>
+        </div>
+      </div>
+      <div id="searchResults" class="grid"></div>
+    </section>
+
+    <!-- ADD -->
+    <section id="add">
+      <div class="split">
+        <div class="card">
+          <h3>Add to a shelf</h3>
+          <div class="row" style="gap:12px;flex-wrap:wrap">
+            <select id="addShelfSelect"></select>
+            <input id="addTitle" placeholder="Title" style="flex:1 1 220px" />
+            <input id="addUrl" placeholder="URL (optional)" style="flex:1 1 220px" />
+          </div>
+          <div class="row" style="gap:12px;flex-wrap:wrap;margin-top:10px">
+            <select id="addCategory"></select>
+            <input id="addTags" placeholder="extra tags (comma)" style="flex:1" />
+          </div>
+          <div style="margin-top:10px"><textarea id="addNote" placeholder="Note"></textarea></div>
+          <div class="row" style="justify-content:flex-end;margin-top:10px">
+            <button class="btn" id="addItemBtn">Save item</button>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Create a new shelf</h3>
+          <div class="row" style="gap:12px;flex-wrap:wrap">
+            <input id="newShelfName" placeholder="Shelf name (e.g., Favorites)" style="flex:1 1 260px" />
+            <input id="newShelfTags" placeholder="categories (comma)" style="flex:1 1 200px" />
+          </div>
+          <div class="row" style="justify-content:flex-end;margin-top:10px">
+            <button class="btn" id="createShelfBtn">Create shelf</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MY SHELF -->
+    <section id="me">
+      <div class="split">
+        <div>
+          <div class="card">
+            <div class="row" style="gap:14px">
+              <div class="avatar" id="meAvatar">🕊️</div>
+              <div>
+                <h3 id="meName">You</h3>
+                <div class="tiny" id="meHandle">@me</div>
+                <div class="tiny" id="meAbout"></div>
+                <div class="tiny" id="meStats"></div>
+              </div>
+              <div class="spacer"></div>
+              <button class="btn" id="editProfileBtn">Edit profile</button>
+            </div>
+            <div class="tiny" style="margin-top:8px" id="meLinks"></div>
+            <div class="tiny" style="margin-top:6px" id="currentStatus"></div>
+          </div>
+
+          <div class="card">
+            <h3>My shelves</h3>
+            <div id="myShelves" class="grid"></div>
+          </div>
+        </div>
+        <aside>
+          <div class="card">
+            <h3>Followers</h3>
+            <div id="followersList"></div>
+          </div>
+          <div class="card">
+            <h3>Following</h3>
+            <div id="followingList"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section id="settings">
+      <div class="split">
+        <div class="card">
+          <h3>Theme</h3>
+          <div class="row" style="gap:10px;flex-wrap:wrap">
+            <label class="tiny">Choose color:</label>
+            <select id="themeSelect">
+              <option value="white">White</option>
+              <option value="pink">Pink</option>
+              <option value="blue">Blue</option>
+              <option value="black">Black (dark)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Linked profiles (URLs only — optional)</h3>
+          <div class="row" style="gap:12px;flex-wrap:wrap">
+            <input id="linkSpotify" placeholder="Spotify profile URL" style="flex:1 1 260px" />
+            <input id="linkGoodreads" placeholder="Goodreads profile URL" style="flex:1 1 260px" />
+          </div>
+          <div class="row" style="gap:12px;flex-wrap:wrap;margin-top:10px">
+            <input id="linkLetterboxd" placeholder="Letterboxd profile URL" style="flex:1 1 260px" />
+            <input id="linkSteam" placeholder="Steam profile URL" style="flex:1 1 260px" />
+          </div>
+          <div class="row" style="gap:12px;flex-wrap:wrap;margin-top:10px">
+            <input id="linkPSN" placeholder="PlayStation (PSN) profile URL" style="flex:1 1 260px" />
+            <input id="linkEpic" placeholder="Epic Games profile URL" style="flex:1 1 260px" />
+          </div>
+          <div class="row" style="gap:12px;flex-wrap:wrap;margin-top:10px">
+            <input id="linkRockstar" placeholder="Rockstar Social Club URL" style="flex:1 1 260px" />
+            <input id="linkOther" placeholder="Other profile URL" style="flex:1 1 260px" />
+          </div>
+          <div class="row" style="justify-content:flex-end;margin-top:10px">
+            <button class="btn" id="saveLinksBtn">Save links</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Current status (optional)</h3>
+          <p class="tiny">Until APIs are connected, you can fill these manually. Later we can auto‑sync if you link accounts.</p>
+          <div class="row" style="gap:12px;flex-wrap:wrap">
+            <input id="currentSong" placeholder="Current song" style="flex:1 1 260px" />
+            <input id="currentBook" placeholder="Current book" style="flex:1 1 260px" />
+          </div>
+          <div class="row" style="gap:12px;flex-wrap:wrap;margin-top:10px">
+            <label class="tiny"><input type="checkbox" id="showCurrentSong" /> Show song</label>
+            <label class="tiny"><input type="checkbox" id="showCurrentBook" /> Show book</label>
+          </div>
+          <div class="row" style="justify-content:flex-end;margin-top:10px">
+            <button class="btn" id="saveStatusBtn">Save status</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="tiny wrap">Local‑first prototype. Discovery is simulated. Profile links are plain URLs (no API). You control what’s visible.</footer>
+
+  <!-- Templates -->
+  <template id="shelfCardTpl">
+    <article class="card shelfCard" tabindex="0">
+      <div class="row" style="gap:10px">
+        <div class="avatar small">📚</div>
+        <div>
+          <h3 class="title"></h3>
+          <div class="tiny owner"></div>
+        </div>
+        <div class="spacer"></div>
+        <button class="btn followBtn">Follow</button>
+      </div>
+      <div class="tiny tags"></div>
+      <div class="tiny" style="margin-top:8px">Top items</div>
+      <ul class="tiny items" style="margin:.3rem 0 0 1rem"></ul>
+      <div class="tiny" style="margin-top:8px">Similarity: <span class="score">0</span></div>
+    </article>
+  </template>
+
+  <!-- Dialogs -->
+  <dialog id="profileDialog">
+    <form method="dialog" id="profileForm">
+      <div class="modal">
+        <h3>Edit profile</h3>
+        <div class="row" style="gap:12px;flex-wrap:wrap">
+          <div class="avatar" id="avatarPreview">🕊️</div>
+          <div class="row" style="gap:10px;flex-wrap:wrap">
+            <input id="avatarFile" type="file" accept="image/*" />
+          </div>
+        </div>
+        <div class="row" style="gap:12px;flex-wrap:wrap;margin-top:10px">
+          <input id="pName" placeholder="Display name" style="flex:1 1 220px" />
+          <input id="pHandle" placeholder="@username" style="flex:1 1 180px" />
+        </div>
+        <div style="margin-top:10px"><textarea id="pAbout" placeholder="About (e.g., dreamy • books • bows)"></textarea></div>
+        <div class="row" style="justify-content:flex-end;margin-top:12px">
+          <button class="btn" value="cancel">Cancel</button>
+          <button class="btn" id="saveProfileBtn" value="default">Save</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="shelfDialog">
+    <div class="modal">
+      <h3 id="shelfTitle">Shelf</h3>
+      <div class="tiny" id="shelfMeta"></div>
+      <ul class="tiny" id="shelfItems" style="margin:10px 0 0 1rem"></ul>
+      <div class="row" style="justify-content:flex-end;margin-top:12px">
+        <button class="btn" id="closeShelfDialog">Close</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script>
+  // ====== DATA & HELPERS ======
+  const $ = (s, r=document) => r.querySelector(s)
+  const $$ = (s, r=document) => Array.from(r.querySelectorAll(s))
+  const uid = () => crypto.randomUUID()
+  const now = () => Date.now()
+
+  const KEYS = {
+    USER: 'haven.user.v2',
+    SHELVES: 'haven.shelves.v2',
+    FOLLOWS: 'haven.follows.v2',
+    THEME: 'haven.theme.v2'
+  }
+
+  const CATEGORY_OPTIONS = [
+    'Song','Album','Book','Podcast','Movie','Show','Favorite object','Favorite instrument','Brand','Camera','Other'
+  ]
+
+  // load/save
+  function load(k){ try{ return JSON.parse(localStorage.getItem(k) || 'null') }catch{ return null } }
+  function save(k,v){ localStorage.setItem(k, JSON.stringify(v)) }
+  function csv(s){ return (s||'').split(',').map(x=>x.trim()).filter(Boolean) }
+  function escapeHtml(s=''){ return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;','\'':'&#39;'}[c])) }
+  function countBy(arr){ return arr.reduce((m,x)=> (m[x]=(m[x]||0)+1, m), {}) }
+
+  // ====== STATE (seed minimal, no coquette defaults) ======
+  const user = load(KEYS.USER) || { id:'me', name:'You', handle:'@me', avatar:'', about:'', links:{}, current:{ song:'', book:'', showSong:false, showBook:false }, followers:[], following:[] }
+  save(KEYS.USER, user)
+
+  const myShelves = load(KEYS.SHELVES) || []
+  save(KEYS.SHELVES, myShelves)
+
+  const follows = load(KEYS.FOLLOWS) || { following:[], followers:[] }
+  save(KEYS.FOLLOWS, follows)
+
+  const theme = load(KEYS.THEME) || 'white'
+  document.body.setAttribute('data-theme', theme)
+
+  // Simulated community (minimal)
+  const community = [
+    person('Aurora','@aurora','🌙',[
+      shelf('Velvet Soundtrack',['Song','Album'],[
+        item('Cherry','','Song'), item('Blue Jeans','','Song'), item('Ultraviolence','','Album')
+      ])
+    ]),
+    person('Fleur','@fleur','🌸',[ shelf('Book Nook',['Book'],[ item('The Bell Jar','','Book'), item('Normal People','','Book') ]) ]),
+  ]
+
+  function person(name,handle,avatarEmoji,shelves){ return { id: uid(), name, handle, avatarEmoji, shelves, followers:[], following:[] } }
+  function shelf(name,tags,items){ return { id: uid(), owner:'', name, tags, items, createdAt: now()-Math.random()*1e7 } }
+  function item(title,url='',category='Other',tags=[]){ return { id: uid(), title, url, category, tags:Array.isArray(tags)?tags:csv(tags) } }
+
+  // ====== NAV ======
+  $$('.tab').forEach(t=> t.addEventListener('click',()=> activateTab(t.dataset.tab)))
+  function activateTab(id){
+    $$('.tab').forEach(t=> t.setAttribute('aria-current', t.dataset.tab===id ? 'page':'false'))
+    $$('main section').forEach(sec => sec.classList.toggle('active', sec.id===id))
+    if (id==='home') renderHome()
+    if (id==='search') { $('#searchInput').focus(); renderSearch('') }
+    if (id==='add') renderAdd()
+    if (id==='me') renderMe()
+    if (id==='settings') renderSettings()
+  }
+
+  // ====== HOME (discovery) ======
+  $('#refreshDiscover').addEventListener('click', renderHome)
+  function renderHome(){
+    const myTags = collectMyTags()
+    $('#vibeSummary').textContent = myTags.length? `Your top categories: ${rankTags(myTags).slice(0,6).join(', ')}`: 'Add items & categories to build your vibe.'
+
+    const shelves = community.flatMap(u => u.shelves.map(s=> ({...s, owner:u})))
+    const scored = shelves.map(s => ({ s, score: similarity(myTags, [...s.tags, ...s.items.map(i=>i.category), s.name.toLowerCase()]) }))
+      .sort((a,b)=> b.score - a.score).slice(0,12)
+
+    const g = $('#homeGrid'); g.innerHTML=''
+    if (!scored.length){ g.append(empty('No recommendations yet.')); return }
+    for (const {s, score} of scored){ g.append(shelfCardEl(s, score)) }
+
+    const tags = shelves.flatMap(x=> x.tags)
+    const top = Object.entries(countBy(tags)).sort((a,b)=> b[1]-a[1]).slice(0,12).map(([t])=>t)
+    const bar = $('#trendTags'); bar.innerHTML=''
+    for (const t of top){ const b=document.createElement('button'); b.className='chip'; b.textContent = t; b.onclick=()=>{ activateTab('search'); $('#searchInput').value=t; doSearch() }; bar.append(b) }
+  }
+
+  function shelfCardEl(data, score=0){
+    const tpl = document.importNode($('#shelfCardTpl').content, true)
+    tpl.querySelector('.title').textContent = data.name
+    tpl.querySelector('.owner').textContent = `${data.owner.name} · ${data.owner.handle}`
+    tpl.querySelector('.tags').innerHTML = data.tags.map(t=>`<span class="tag">${t}</span>`).join(' ')
+    tpl.querySelector('.items').innerHTML = data.items.slice(0,3).map(i=>`<li>${escapeHtml(i.title)} <span class=tiny>· ${i.category}</span></li>`).join('')
+    tpl.querySelector('.score').textContent = score.toFixed(2)
+    tpl.querySelector('.followBtn').onclick = ()=> follow(data.owner)
+    // click to open shelf view
+    const card = tpl.querySelector('.shelfCard')
+    card.addEventListener('click', ()=> openShelfDialog(data))
+    card.addEventListener('keypress', (e)=>{ if(e.key==='Enter') openShelfDialog(data) })
+    return tpl
+  }
+
+  function openShelfDialog(s){
+    $('#shelfTitle').textContent = s.name
+    $('#shelfMeta').textContent = `${s.owner.name} · ${s.owner.handle} · ${s.tags.join(', ')}`
+    const ul = $('#shelfItems'); ul.innerHTML=''
+    for (const i of s.items){ const li=document.createElement('li'); li.innerHTML = `${escapeHtml(i.title)} <span class=tiny>· ${i.category}</span>`; ul.append(li) }
+    $('#shelfDialog').showModal()
+  }
+  $('#closeShelfDialog').addEventListener('click', ()=> $('#shelfDialog').close())
+
+  function follow(owner){
+    if (!follows.following.includes(owner.id)) follows.following.push(owner.id)
+    if (!owner.followers) owner.followers=[]
+    if (!owner.followers.includes(user.id)) owner.followers.push(user.id)
+    save(KEYS.FOLLOWS, follows)
+    renderMe()
+    alert(`You’re following ${owner.name}`)
+  }
+
+  // ====== SEARCH ======
+  $('#searchBtn').addEventListener('click', doSearch)
+  $('#searchInput').addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); doSearch() }})
+  function doSearch(){ renderSearch($('#searchInput').value.trim(), $('#searchType').value) }
+
+  function renderSearch(q='', type='all'){
+    const res = $('#searchResults'); res.innerHTML=''
+    const ql = q.toLowerCase()
+
+    const people = community.filter(u => type!=='shelves' && (
+      u.name.toLowerCase().includes(ql) || u.handle.toLowerCase().includes(ql) || u.shelves.some(s=> s.tags.some(t=>t.toLowerCase().includes(ql)))
+    ))
+
+    const shelves = community.flatMap(u=>u.shelves.map(s=> ({...s, owner:u})))
+      .filter(s=> type!=='people' && (
+        !q || s.name.toLowerCase().includes(ql) || s.tags.some(t=>t.toLowerCase().includes(ql)) || s.items.some(i=> i.title.toLowerCase().includes(ql) || i.category.toLowerCase().includes(ql))
+      ))
+
+    const tagHits = (type==='tags' || type==='all') && q ? Array.from(new Set(shelves.flatMap(s=> s.tags.filter(t=> t.toLowerCase().includes(ql))))) : []
+
+    if (!q && type==='all'){
+      res.append(empty('Try searching for people (@aurora), categories (Book), or shelves (Favorites).'))
+      return
+    }
+
+    if (tagHits.length){
+      const box = div('card')
+      const h = document.createElement('div'); h.className='tiny'; h.textContent='Matching categories'; box.append(h)
+      const wrap = document.createElement('div'); box.append(wrap)
+      for (const t of tagHits){ const b=document.createElement('button'); b.className='chip'; b.textContent = t; b.onclick=()=>{ $('#searchInput').value=t; doSearch() }; wrap.append(b) }
+      res.append(box)
+    }
+
+    for (const p of people){
+      const card = div('card')
+      const head = div('row'); head.style.gap='12px'
+      const av = div('avatar'); av.textContent = p.avatarEmoji; head.append(av)
+      const tt = document.createElement('div'); tt.innerHTML = `<h3 style="margin:0">${escapeHtml(p.name)}</h3><div class="tiny">${escapeHtml(p.handle)}</div>`
+      head.append(tt)
+      const spacer = div('spacer'); head.append(spacer)
+      const btn = button('btn','Follow'); btn.onclick=()=>follow(p); head.append(btn)
+      card.append(head)
+      const mini = div('tiny'); mini.textContent = p.shelves.slice(0,2).map(s=>s.name).join(' · '); card.append(mini)
+      res.append(card)
+    }
+
+    const scored = shelves.map(s => ({ s, score: q ? similarity([q], [...s.tags, s.name.toLowerCase(), ...s.items.map(i=>i.title.toLowerCase()), ...s.items.map(i=>i.category.toLowerCase())]) : 1 }))
+      .sort((a,b)=> b.score - a.score)
+    for (const {s, score} of scored){ res.append(shelfCardEl(s, score)) }
+
+    if (!people.length && !scored.length && !tagHits.length){ res.append(empty('No results. Try a different word.')) }
+  }
+
+  // ====== ADD ======
+  function renderAdd(){
+    const sel = $('#addShelfSelect'); sel.innerHTML=''
+    for (const s of load(KEYS.SHELVES)){
+      const o = document.createElement('option'); o.value=s.id; o.textContent=s.name; sel.append(o)
+    }
+    const csel = $('#addCategory'); csel.innerHTML=''
+    for (const c of CATEGORY_OPTIONS){ const o=document.createElement('option'); o.value=c; o.textContent=c; csel.append(o) }
+  }
+  $('#addItemBtn').addEventListener('click', ()=>{
+    const shelfId = $('#addShelfSelect').value
+    if (!shelfId) return alert('Choose a shelf')
+    const title = $('#addTitle').value.trim(); if(!title) return alert('Title required')
+    const url = $('#addUrl').value.trim()
+    const category = $('#addCategory').value
+    const tags = csv($('#addTags').value)
+    const note = $('#addNote').value.trim()
+    const all = load(KEYS.SHELVES)
+    const s = all.find(x=>x.id===shelfId)
+    s.items.unshift({ id: uid(), title, url, category, tags, note })
+    save(KEYS.SHELVES, all)
+    ;['addTitle','addUrl','addTags','addNote'].forEach(id=> $('#'+id).value='')
+    alert('Saved ✨')
+  })
+  $('#createShelfBtn').addEventListener('click', ()=>{
+    const name = $('#newShelfName').value.trim(); if(!name) return alert('Name required')
+    const tags = csv($('#newShelfTags').value)
+    const all = load(KEYS.SHELVES); all.unshift({ id: uid(), owner:'me', name, tags, items:[], createdAt: now() })
+    save(KEYS.SHELVES, all); renderAdd(); $('#newShelfName').value=''; $('#newShelfTags').value=''; alert('Shelf created 🌸')
+  })
+
+  // ====== ME ======
+  function renderMe(){
+    $('#meName').textContent = user.name
+    $('#meHandle').textContent = user.handle
+    $('#meAbout').textContent = user.about || ''
+
+    const av = $('#meAvatar'); av.innerHTML = ''
+    if (user.avatar){ const img=new Image(); img.src=user.avatar; av.append(img) } else { av.textContent='🕊️' }
+
+    const my = load(KEYS.SHELVES)
+    $('#meStats').textContent = `${(follows.followers||[]).length} followers · ${(follows.following||[]).length} following · ${my.length} shelves`
+
+    // links
+    const links = user.links || {}
+    const parts = []
+    for (const [k,v] of Object.entries(links)) if (v) parts.push(`<a href="${v}" target="_blank" rel="noopener">${k}</a>`)
+    $('#meLinks').innerHTML = parts.join(' · ')
+
+    // current status
+    const lines = []
+    if (user.current.showSong && user.current.song) lines.push(`🎧 Now: ${escapeHtml(user.current.song)}`)
+    if (user.current.showBook && user.current.book) lines.push(`📖 Reading: ${escapeHtml(user.current.book)}`)
+    $('#currentStatus').textContent = lines.join(' · ')
+
+    // my shelves grid
+    const grid = $('#myShelves'); grid.innerHTML=''
+    if (!my.length) grid.append(empty('No shelves yet. Create one on the Add page.'))
+    for (const s of my){ grid.append(myShelfCard(s)) }
+
+    // followers / following (simulated from community + follows)
+    const followers = community.filter(u=> (u.followers||[]).includes(user.id))
+    const following = community.filter(u=> (follows.following||[]).includes(u.id))
+
+    const folBox = $('#followersList'); folBox.innerHTML=''
+    if (!followers.length) folBox.append(empty('No followers yet.'))
+    for (const p of followers){ folBox.append(personRow(p)) }
+
+    const ingBox = $('#followingList'); ingBox.innerHTML=''
+    if (!following.length) ingBox.append(empty('Not following anyone yet.'))
+    for (const p of following){ ingBox.append(personRow(p)) }
+  }
+
+  function myShelfCard(s){
+    const card = div('card')
+    card.innerHTML = `<h3>${escapeHtml(s.name)}</h3><div class="tiny">${(s.tags||[]).map(t=>`#${escapeHtml(t)}`).join(' ')}</div>`
+    const ul = document.createElement('ul'); ul.className='tiny'; ul.style.margin='8px 0 0 1rem'
+    ul.innerHTML = s.items.slice(0,4).map(i=>`<li>${escapeHtml(i.title)} <span class=tiny>· ${escapeHtml(i.category||'Other')}</span></li>`).join('')
+    card.append(ul)
+    // click to open full shelf view
+    card.style.cursor='pointer'; card.tabIndex=0
+    card.addEventListener('click', ()=> openMyShelfDialog(s))
+    card.addEventListener('keypress', (e)=>{ if(e.key==='Enter') openMyShelfDialog(s) })
+    return card
+  }
+
+  function openMyShelfDialog(s){
+    $('#shelfTitle').textContent = s.name
+    $('#shelfMeta').textContent = `${(s.tags||[]).join(', ')}`
+    const ul = $('#shelfItems'); ul.innerHTML=''
+    for (const i of s.items){ const li=document.createElement('li'); li.innerHTML = `${escapeHtml(i.title)} <span class=tiny>· ${escapeHtml(i.category||'Other')}</span>`; ul.append(li) }
+    $('#shelfDialog').showModal()
+  }
+
+  function personRow(p){
+    const r = div('row'); r.style.gap='10px'; r.style.margin='8px 0'
+    const av = div('avatar small'); av.textContent = p.avatarEmoji; r.append(av)
+    const t = document.createElement('div'); t.innerHTML = `<div>${escapeHtml(p.name)}</div><div class="tiny">${escapeHtml(p.handle)}</div>`; r.append(t)
+    const sp = div('spacer'); r.append(sp)
+    const b = button('btn','Follow'); b.onclick=()=>follow(p); r.append(b)
+    return r
+  }
+
+  // ====== PROFILE EDITOR ======
+  const profileDialog = $('#profileDialog');
+  const profileForm = $('#profileForm');
+  const avatarFile = $('#avatarFile');
+  const avatarPreview = $('#avatarPreview');
+  $('#editProfileBtn').addEventListener('click', ()=>{
+    $('#pName').value = user.name || ''
+    $('#pHandle').value = user.handle || ''
+    $('#pAbout').value = user.about || ''
+    avatarPreview.innerHTML = ''
+    if (user.avatar){ const img=new Image(); img.src=user.avatar; avatarPreview.append(img) } else { avatarPreview.textContent='🕊️' }
+    profileDialog.showModal()
+  })
+  avatarFile.addEventListener('change', async (e)=>{
+    const f = e.target.files[0]; if(!f) return
+    const url = await fileToDataURL(f); user.avatar = url
+    avatarPreview.innerHTML=''; const img=new Image(); img.src=url; avatarPreview.append(img)
+  })
+  profileForm.addEventListener('submit', (e)=>{
+    e.preventDefault()
+    user.name = ($('#pName').value || 'You').trim()
+    let h = ($('#pHandle').value || '').trim(); if (h && !h.startsWith('@')) h='@'+h
+    user.handle = h || user.handle || '@me'
+    user.about = ($('#pAbout').value || '').trim()
+    save(KEYS.USER, user)
+    profileDialog.close(); renderMe()
+  })
+
+  function fileToDataURL(file){ return new Promise(res=>{ const r=new FileReader(); r.onload=()=>res(r.result); r.readAsDataURL(file) }) }
+
+  // ====== SETTINGS (theme, links, status) ======
+  function renderSettings(){
+    $('#themeSelect').value = load(KEYS.THEME) || 'white'
+    const l = user.links || {}
+    $('#linkSpotify').value = l.Spotify||''
+    $('#linkGoodreads').value = l.Goodreads||''
+    $('#linkLetterboxd').value = l.Letterboxd||''
+    $('#linkSteam').value = l.Steam||''
+    $('#linkPSN').value = l.PSN||''
+    $('#linkEpic').value = l['Epic Games']||''
+    $('#linkRockstar').value = l.Rockstar||''
+    $('#linkOther').value = l.Other||''
+
+    $('#currentSong').value = user.current.song||''
+    $('#currentBook').value = user.current.book||''
+    $('#showCurrentSong').checked = !!user.current.showSong
+    $('#showCurrentBook').checked = !!user.current.showBook
+  }
+
+  $('#themeSelect').addEventListener('change', (e)=>{
+    const t = e.target.value; document.body.setAttribute('data-theme', t); save(KEYS.THEME, t)
+  })
+  $('#saveLinksBtn').addEventListener('click', ()=>{
+    user.links = {
+      Spotify: $('#linkSpotify').value.trim(),
+      Goodreads: $('#linkGoodreads').value.trim(),
+      Letterboxd: $('#linkLetterboxd').value.trim(),
+      Steam: $('#linkSteam').value.trim(),
+      PSN: $('#linkPSN').value.trim(),
+      'Epic Games': $('#linkEpic').value.trim(),
+      Rockstar: $('#linkRockstar').value.trim(),
+      Other: $('#linkOther').value.trim(),
+    }
+    save(KEYS.USER, user); renderMe(); alert('Links saved ✓')
+  })
+  $('#saveStatusBtn').addEventListener('click', ()=>{
+    user.current.song = $('#currentSong').value.trim()
+    user.current.book = $('#currentBook').value.trim()
+    user.current.showSong = $('#showCurrentSong').checked
+    user.current.showBook = $('#showCurrentBook').checked
+    save(KEYS.USER, user); renderMe(); alert('Status saved ✓')
+  })
+
+  // ====== SIMILARITY ======
+  function collectMyTags(){
+    const s = load(KEYS.SHELVES)
+    return s.flatMap(x=>[...x.tags, ...x.items.map(i=> i.category || 'Other'), x.name.toLowerCase(), ...x.items.map(i=>i.title.toLowerCase())]).map(t=>String(t).toLowerCase())
+  }
+  function rankTags(tags){ const c = countBy(tags); return Object.keys(c).sort((a,b)=> c[b]-c[a]) }
+  function similarity(myTags, otherTags){
+    if (!otherTags.length) return 0
+    const A = countBy(myTags.map(t=>t.toLowerCase()))
+    const B = countBy(otherTags.map(t=>String(t).toLowerCase()))
+    const keys = new Set([...Object.keys(A), ...Object.keys(B)])
+    let dot=0, a2=0, b2=0
+    for (const k of keys){ const a=A[k]||0, b=B[k]||0; dot+=a*b; a2+=a*a; b2+=b*b }
+    return (dot / (Math.sqrt(a2)*Math.sqrt(b2) || 1)) || 0
+  }
+
+  // ====== UTILS ======
+  function div(cls){ const d=document.createElement('div'); if(cls) d.className=cls; return d }
+  function button(cls,txt){ const b=document.createElement('button'); b.className=cls; b.textContent=txt; return b }
+  function empty(txt){ const e=div('empty'); e.textContent=txt; return e }
+
+  // ====== FIRST RENDER ======
+  renderHome(); renderAdd(); renderMe();
+
+  </script>
+</body>
+</html>
